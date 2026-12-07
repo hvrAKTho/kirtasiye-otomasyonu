@@ -1,0 +1,81 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS Users (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Username TEXT NOT NULL UNIQUE,
+    PasswordHash TEXT NOT NULL,
+    FullName TEXT NOT NULL,
+    Role TEXT NOT NULL CHECK (Role IN ('Admin', 'Cashier')),
+    IsActive INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS Categories (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Name TEXT NOT NULL UNIQUE,
+    IsActive INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS Products (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Barcode TEXT NOT NULL UNIQUE,
+    Name TEXT NOT NULL,
+    CategoryId INTEGER NOT NULL,
+    PurchasePrice DECIMAL(18,2) NOT NULL DEFAULT 0,
+    SalePrice DECIMAL(18,2) NOT NULL,
+    StockQuantity INTEGER NOT NULL DEFAULT 0,
+    MinStockLevel INTEGER NOT NULL DEFAULT 5,
+    IsActive INTEGER NOT NULL DEFAULT 1,
+    CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (CategoryId) REFERENCES Categories(Id)
+);
+
+CREATE TABLE IF NOT EXISTS Sales (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ReceiptNo TEXT NOT NULL UNIQUE,
+    SaleDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    TotalAmount DECIMAL(18,2) NOT NULL,
+    DiscountAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
+    NetAmount DECIMAL(18,2) NOT NULL,
+    PaymentType TEXT NOT NULL CHECK (PaymentType IN ('Cash', 'Card')),
+    UserId INTEGER NULL,
+    IsCancelled INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (UserId) REFERENCES Users(Id)
+);
+
+CREATE TABLE IF NOT EXISTS SaleItems (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    SaleId INTEGER NOT NULL,
+    ProductId INTEGER NOT NULL,
+    Quantity INTEGER NOT NULL,
+    ReturnedQuantity INTEGER NOT NULL DEFAULT 0,
+    UnitPrice DECIMAL(18,2) NOT NULL,
+    LineTotal DECIMAL(18,2) NOT NULL,
+    FOREIGN KEY (SaleId) REFERENCES Sales(Id),
+    FOREIGN KEY (ProductId) REFERENCES Products(Id)
+);
+
+CREATE TABLE IF NOT EXISTS StockMovements (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ProductId INTEGER NOT NULL,
+    MovementType TEXT NOT NULL CHECK (MovementType IN ('In', 'SaleOut', 'ReturnIn', 'Adjustment')),
+    QuantityChange INTEGER NOT NULL,
+    ReferenceId INTEGER NULL,
+    Note TEXT NULL,
+    CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (ProductId) REFERENCES Products(Id)
+);
+
+CREATE TABLE IF NOT EXISTS CashTransactions (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    TransactionDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    TransactionType TEXT NOT NULL CHECK (TransactionType IN ('SaleIn', 'RefundOut', 'ExpenseOut', 'ManualIn')),
+    PaymentType TEXT NOT NULL CHECK (PaymentType IN ('Cash', 'Card')),
+    Amount DECIMAL(18,2) NOT NULL,
+    ReferenceSaleId INTEGER NULL,
+    Description TEXT NULL,
+    FOREIGN KEY (ReferenceSaleId) REFERENCES Sales(Id)
+);
+
+CREATE INDEX IF NOT EXISTS IX_Products_Barcode ON Products(Barcode);
+CREATE INDEX IF NOT EXISTS IX_Sales_SaleDate ON Sales(SaleDate);
+CREATE INDEX IF NOT EXISTS IX_CashTransactions_Date ON CashTransactions(TransactionDate);

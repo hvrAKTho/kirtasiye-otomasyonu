@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kirtasiye.Core/Kirtasiye.Core.csproj" />
+    <Project Path="src/Kirtasiye.Services/Kirtasiye.Services.csproj" />
+  </Folder>
+  <Project Path="src/Kirtasiye.Data/Kirtasiye.Data.csproj" />
+  <Project Path="src/Kirtasiye.UI/Kirtasiye.UI.csproj" />
+  <Project Path="tests/Kirtasiye.Tests/Kirtasiye.Tests.csproj" />
+</Solution>
